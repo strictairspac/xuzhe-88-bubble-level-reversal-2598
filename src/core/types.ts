@@ -3,7 +3,8 @@ export type Field = { key: string; label: string; type: 'number' | 'text' | 'sel
 export type Item = { id: string; name: string; group: string; values: Record<string, InputValue>; note: string }
 export type Scenario = { name: string; description: string; values: Record<string, InputValue> }
 export type Tone = 'good' | 'warn' | 'neutral'
-export type Finding = { id: string; title: string; detail: string; value: string; tone: Tone }
+export type FindingStatus = 'pass' | 'fail' | 'boundary'
+export type Finding = { id: string; title: string; detail: string; value: string; tone: Tone; status?: FindingStatus }
 export type Metric = { label: string; value: string; detail: string }
 export type Mark = { label: string; value: number; limit?: number; group?: string }
 export type PlotBlock = { x: number; y: number; width: number; height: number; label?: string; tone?: Tone }
@@ -14,6 +15,17 @@ export type Result = { headline: string; summary: string; metrics: Metric[]; fin
 export type Parameters = Record<string, InputValue>
 
 export type Role = 'operator' | 'reviewer' | 'reader'
-export type Snapshot = { id: string; at: string; scenario: string; parameters: Parameters; inputs: string[]; result: Result }
+export type Reading = { id: string; name: string; positive: number; negative: number; gain: number }
+export type Snapshot = {
+  id: string
+  at: string
+  seq?: number
+  scenario: string
+  parameters: Parameters
+  inputs: string[]
+  readings?: Reading[]
+  durationMs?: number
+  result: Result
+}
 export type Handoff = { runId: string; at: string; note: string }
-export type State = { items: Item[]; runs: Snapshot[]; handoffs: Handoff[]; role: Role }
+export type State = { items: Item[]; runs: Snapshot[]; handoffs: Handoff[]; role: Role; reviewRunId?: string }

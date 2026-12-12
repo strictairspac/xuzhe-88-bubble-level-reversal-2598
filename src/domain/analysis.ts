@@ -67,6 +67,7 @@ export function evaluate(items: Item[], p: Parameters): Result {
     plot.marks.push({ label: item.name, value: Math.abs(bias), limit: tolerance, group: item.group })
     findings.push({
       id: item.id, title: item.name, value: pass ? '零偏在限内' : fail ? '零偏超限' : '边界需复测', tone,
+      status: pass ? 'pass' : fail ? 'fail' : 'boundary',
       detail: `零偏 ${signed(bias)}±${slopeValue(span)}，台面 ${signed(slope)}±${slopeValue(span)}。绝对零偏范围 ${lower.toFixed(3)}–${upper.toFixed(3)} mm/m。`,
     })
   }

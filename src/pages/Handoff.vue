@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { exportHandoff } from '../core/exports'
 import { meta, rowTime } from '../core/workspace'
+import { pendingRechecks, sessionNumber } from '../domain/review'
 import { useWorkspace, workspace } from '../store'
 import ResultPanel from '../components/ResultPanel.vue'
 import SectionHead from '../components/SectionHead.vue'
@@ -26,7 +27,8 @@ function choose(id: string) {
       <div class="result-stack">
         <section class="panel"><h2>演算历史</h2><div class="run-list">
           <button v-for="row in app.state.runs" :key="row.id" class="run-choice" :aria-pressed="run.id === row.id" @click="choose(row.id)">
-            <strong>{{ row.scenario }}</strong><small>{{ rowTime(row.at) }} · {{ row.inputs.length }} 条输入</small>
+            <strong>第 {{ sessionNumber(app.state.runs, row.id) }} 场 · {{ row.scenario }}</strong>
+            <small>{{ rowTime(row.at) }} · {{ row.inputs.length }} 条输入<template v-if="pendingRechecks(row)"> · {{ pendingRechecks(row) }} 尺待复测</template></small>
           </button>
         </div></section>
         <section class="panel">

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { controls } from '../domain/controls'
 import { meta, rowTime } from '../core/workspace'
+import { sessionNumber } from '../domain/review'
 import { useWorkspace } from '../store'
 import SectionHead from '../components/SectionHead.vue'
 
@@ -50,13 +51,13 @@ const groups = computed(() => {
       <section class="panel comparison-controls">
         <div class="form-grid">
           <label class="field"><span>基准演算</span><select v-model="baselineId">
-            <option v-for="(run, index) in app.state.runs" :key="run.id" :value="run.id" :disabled="run.id === candidateId">
-              第 {{ app.state.runs.length - index }} 次 · {{ run.scenario }} · {{ rowTime(run.at) }}
+            <option v-for="run in app.state.runs" :key="run.id" :value="run.id" :disabled="run.id === candidateId">
+              第 {{ sessionNumber(app.state.runs, run.id) }} 场 · {{ run.scenario }} · {{ rowTime(run.at) }}
             </option>
           </select></label>
           <label class="field"><span>比较演算</span><select v-model="candidateId">
-            <option v-for="(run, index) in app.state.runs" :key="run.id" :value="run.id" :disabled="run.id === baselineId">
-              第 {{ app.state.runs.length - index }} 次 · {{ run.scenario }} · {{ rowTime(run.at) }}
+            <option v-for="run in app.state.runs" :key="run.id" :value="run.id" :disabled="run.id === baselineId">
+              第 {{ sessionNumber(app.state.runs, run.id) }} 场 · {{ run.scenario }} · {{ rowTime(run.at) }}
             </option>
           </select></label>
         </div>

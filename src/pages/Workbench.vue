@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { meta } from '../core/workspace'
 import { controls, scenarios } from '../domain/controls'
 import { useWorkspace, workspace } from '../store'
@@ -7,6 +7,7 @@ import FieldInput from '../components/FieldInput.vue'
 import ResultPanel from '../components/ResultPanel.vue'
 import ScenarioPicker from '../components/ScenarioPicker.vue'
 import SectionHead from '../components/SectionHead.vue'
+import ReviewSheet from './ReviewSheet.vue'
 
 const app = useWorkspace()
 const scenarioIndex = ref(0)
@@ -22,9 +23,16 @@ function choose(index: number) {
 function toggle(id: string) {
   excluded.value = excluded.value.includes(id) ? excluded.value.filter(value => value !== id) : [...excluded.value, id]
 }
-function submit() {
+async function submit() {
   const selected = app.state.items.filter(item => !excluded.value.includes(item.id)).map(item => item.id)
+  const started = performance.now()
   error.value = workspace.run(values.value, scenarios[scenarioIndex.value].name, selected)
+  if (error.value) return
+  // The session is already saved; wait for the conclusion and the review sheet to be readable,
+  // then record the full classroom wait. Closing the page right now still keeps the saved run.
+  await nextTick()
+  await new Promise(resolve => requestAnimationFrame(() => resolve(undefined)))
+  workspace.refineDuration(performance.now() - started)
 }
 </script>
 
@@ -50,5 +58,6 @@ function submit() {
       <ResultPanel v-if="run" :result="run.result" />
       <section v-else class="panel"><h2>等待演算</h2><p>{{ meta.method }}</p></section>
     </div>
+    <ReviewSheet />
   </main>
 </template>
